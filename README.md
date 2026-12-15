@@ -1,7 +1,7 @@
 # Veta Profunda ⛏️
 
 Tycoon incremental para móvil. Empieza picando cobre, automatiza la extracción,
-amplía la logística y desciende a vetas de más valor.
+amplía la logística y desciende a vetas de más valor. La mina ocupa la pantalla y los menús se abren sobre el escenario.
 
 ## En el iPhone
 

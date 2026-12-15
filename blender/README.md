@@ -12,3 +12,16 @@ blender -b -t 7 -P blender/render_mine.py
 ```
 
 El héroe se exporta a 1100 × 910 px. Las vagonetas, perforadora, ascensor y minerales se exportan como iconos transparentes de 256 × 256 px.
+
+## Mina transitable a pantalla completa
+
+- `mine-explorable.blend`: escena maestra de cobre, editable, con cámara en perspectiva. La geometría continúa más allá de los bordes de la vista.
+- `render_environment.py`: vuelve a crear las cuatro galerías originales de cobre, plata, cristal y amatista a partir de geometría, luz y materiales de Blender.
+
+```sh
+blender -b -t 7 -P blender/render_environment.py
+# Opcional: renderizar una única galería (0=cobre, 1=plata, 2=cristal, 3=amatista)
+blender -b -t 7 -P blender/render_environment.py -- 0
+```
+
+Las cuatro galerías se exportan como WebP verticales de 864 × 1248 px. No incluyen interfaz ni texto; el juego los superpone.
