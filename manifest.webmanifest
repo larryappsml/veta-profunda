@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Veta Profunda",
+  "short_name": "Veta Profunda",
+  "description": "Un tycoon incremental de minería. Pica, automatiza y excava más hondo.",
+  "lang": "es-ES",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0e1114",
+  "background_color": "#0e1114",
+  "icons": [
+    {"src":"assets/app-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/app-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"assets/app-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
