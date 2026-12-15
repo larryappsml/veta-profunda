@@ -25,3 +25,13 @@ blender -b -t 7 -P blender/render_environment.py -- 0
 ```
 
 Las cuatro galerías se exportan como WebP verticales de 864 × 1248 px. No incluyen interfaz ni texto; el juego los superpone.
+
+## Modelos 3D del valle explorable
+
+`valley-models.blend` contiene 17 modelos editables, organizados en colecciones. `render_valley_models.py` genera las mallas, las convierte a triángulos y exporta `assets/valley-models.json`.
+
+```sh
+blender -b -t 4 -P blender/render_valley_models.py
+```
+
+El mapa exportado usa el nombre del modelo como clave. Cada entrada contiene tres listas planas: `positions` (metros), `colors` (RGB sRGB de pantalla entre 0 y 1) y `normals` (normales por cara, normalizables en el shader). Cada grupo de nueve componentes describe un triángulo. Y apunta hacia arriba, +Z hacia el frente, el origen horizontal está centrado y la base de cada modelo toca Y=0.
