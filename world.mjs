@@ -143,7 +143,7 @@ export function markVisit(s,zoneId){
  if(Number.isInteger(zoneId)&&zoneId>=0&&zoneId<ZONE_COUNT&&!s.sitesVisited.includes(zoneId)){s.sitesVisited.push(zoneId);return true;}
  return false;
 }
-export function mineRock(s,world,id,now=Date.now()){
+export function mineRock(s,world,id,now=Date.now(),power=1){
  const r=world.rocks[id];
  if(!r)return {ok:false,reason:'unknown'};
  if(r.zone>s.unlocked)return {ok:false,reason:'locked'};
@@ -152,7 +152,7 @@ export function mineRock(s,world,id,now=Date.now()){
  const hp=rockHealth(s,r,now);
  if(hp<=0)return {ok:false,reason:'depleted'};
  const space=bagCapacity(s)-bagCount(s);
- const damage=Math.min(hp,tool.damage),broken=hp===damage,units=broken?r.yield:0;
+ const damage=Math.min(hp,Math.floor(tool.damage*cap(Number.isFinite(power)?power:1,1,3))),broken=hp===damage,units=broken?r.yield:0;
  if(space<=0||units>space)return {ok:false,reason:'bag-full'};
  const flagged=s.rocks[r.id]?.cleared===true;
  s.hits++;
@@ -161,15 +161,15 @@ export function mineRock(s,world,id,now=Date.now()){
  const unlocked=broken?gainUnlock(s):undefined;
  return {ok:true,damage,broken,units,unlocked,hp:hp-damage,rock:r};
 }
-export function mineCluster(s,world,id,now=Date.now()){
- const tool=TOOLS[s.tool],r=mineRock(s,world,id,now);
+export function mineCluster(s,world,id,now=Date.now(),power=1){
+ const tool=TOOLS[s.tool],r=mineRock(s,world,id,now,power);
  if(!r.ok||!tool.area)return r;
  r.nearby=[];
  const others=world.rocks.filter(n=>n.id!==id&&n.zone<=s.unlocked&&distance2(n.x,n.z,r.rock.x,r.rock.z)<=square(tool.area)
    &&distance2(n.x,n.z,s.x,s.z)<=square(tool.reach)&&rockHealth(s,n,now)>0);
  others.sort((a,b)=>distance2(a.x,a.z,r.rock.x,r.rock.z)-distance2(b.x,b.z,r.rock.x,r.rock.z));
  for(const node of others.slice(0,tool.secondary)){
-   const hit=mineRock(s,world,node.id,now);
+   const hit=mineRock(s,world,node.id,now,power);
    if(hit.ok)r.nearby.push(hit);
  }
  return r;

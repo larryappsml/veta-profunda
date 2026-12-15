@@ -87,3 +87,12 @@ dialog::backdrop{background:#17372974}
 @media(pointer:fine){.joystick{display:none}.keys{display:block}.touch-tip{max-width:calc(100% - 180px)}}
 @media(max-height:460px){#goal-panel{margin-top:6px}.statline{margin-top:6px}.minimap{width:56px;height:56px}.hud-tools{gap:4px}.mine-btn{height:57px;min-width:63px}.joystick{width:67px;height:67px}.joystick i{width:32px;height:32px}.base-btn{min-height:36px}.loading h2{font-size:51px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#world-labels{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.world-label{position:absolute;top:0;left:0;padding:4px 8px;white-space:nowrap;max-width:185px;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:#fff2cbe6;color:#38513e;font:850 10px/1.26 ui-rounded,system-ui,sans-serif;box-shadow:0 2px 6px #29483143;border:1px solid #fff9ddaf}
+.world-label.ready{background:#ffdf80;color:#473921;border-color:#fff8cc;font-size:12px;padding:5px 8px;z-index:1}
+.world-label.build{background:#ffdf89;color:#4c3a21}
+.world-label.sign:not(.ready){background:#2e543ee8;color:#fff4d2}
+.panel-card label{display:grid;gap:4px;font-size:11px;font-weight:800;color:#526043}
+.panel-dual{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.panel-feedback{background:#e2edcf;color:#314932;font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:8px}
+.base-btn{max-width:min(168px,48vw)}.base-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

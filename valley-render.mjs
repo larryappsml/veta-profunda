@@ -5,6 +5,12 @@ const rnd=(x,z)=>{let n=Math.imul(Math.trunc(x*1523),1597334677)^Math.imul(Math.
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+export function projectPoint(camera,x,y,z,width,height){
+ const aspect=width/height,ly=aspect<1?.85:.64,lx=ly*aspect;
+ const {r,u,f}=basis(camera.yaw,camera.pitch),p=[x-camera.x,y-camera.y,z-camera.z],d=dot(p,f);
+ if(d<.17)return null;
+ return {x:(.5+dot(p,r)/(2*d*lx))*width,y:(.5-dot(p,u)/(2*d*ly))*height,depth:d};
+}
 export const norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)};
 export const basis=(yaw,pitch)=>{const cos=Math.cos(yaw),sin=Math.sin(yaw),cp=Math.cos(pitch);const r=[cos,0,sin],f=[sin*cp,Math.sin(pitch),-cos*cp];return {r,f,u:cross(r,f)}};
 const SKY=[.65,.83,.80];
@@ -23,11 +29,15 @@ attribute vec3 p,n,c;
 attribute vec4 inst,spin;
 uniform mat4 view;
 uniform vec3 camera;
+uniform vec2 twist;
 varying mediump vec3 vn,vc,wp;
 varying mediump float dist;
 void main(){
  float a=spin.x,b=spin.y;
- vec3 q=vec3(p.x*b+p.z*a,p.y,p.z*b-p.x*a)*inst.w+inst.xyz;
+ float ca=cos(twist.x),sa=sin(twist.x),cb=cos(twist.y),sb=sin(twist.y);
+ vec3 m=vec3(p.x,p.y*ca-p.z*sa,p.y*sa+p.z*ca);
+ m=vec3(m.x*cb-m.y*sb,m.x*sb+m.y*cb,m.z);
+ vec3 q=vec3(m.x*b+m.z*a,m.y,m.z*b-m.x*a)*inst.w+inst.xyz;
  vn=vec3(n.x*b+n.z*a,n.y,n.z*b-n.x*a);
  vc=mix(c,vec3(1.,.96,.72),spin.z*.71)*spin.w;
  wp=q;dist=length(q-camera);
@@ -105,11 +115,12 @@ function triangle(g,a,b,c,ac,bc=ac,cc=ac){
  const n=norm(cross(b.map((v,i)=>v-a[i]),c.map((v,i)=>v-a[i])));
  g.positions.push(...a,...b,...c);g.normals.push(...n,...n,...n);g.colors.push(...ac,...bc,...cc);return g;
 }
-function plane({bounds,seed,tiles},height){
- const g=geom(),N=114,MAX=bounds+40,step=2*MAX/N;
+function plane(world,height,surface){
+ const {bounds,seed,tiles}=world;
+ const g=geom(),N=130,MAX=bounds+40,step=2*MAX/N;
  const roads=tiles.filter(t=>Math.hypot(t.x,t.z)>2);
  const green=hex('83b34f'),light=hex('bad163'),dry=hex('d9be89');
- const colors=tiles.map(t=>/^#?[\da-f]{6}$/i.test(t.color??'')?mix(green,hex(t.color.replace('#','')),.46):green);
+ const colors=tiles.map(t=>/^#?[\da-f]{6}$/i.test(t.color??'')?mix(green,hex(t.color.replace('#','')),.58):green);
  function groundColor(x,z){
    const h=Math.sin(x*.17+z*.10)*Math.cos(z*.13-x*.07)*.27 + .42+rnd(x,z)*.11;
    let t=0,d=Infinity;for(let i=0;i<tiles.length;i++){const dist=Math.hypot(x-tiles[i].x,z-tiles[i].z);if(dist<d){t=i;d=dist}}
@@ -122,8 +133,9 @@ function plane({bounds,seed,tiles},height){
      path=Math.min(path,Math.hypot(x-k*tile.x-swing*tile.z/Math.sqrt(d),z-k*tile.z+swing*tile.x/Math.sqrt(d)));
    }
    const ring=Math.hypot(x,z);
-   const p=Math.max(1-clamp((path-1.0)*.58,0,1),1-clamp((ring-5.8)*.6,0,1));
-   if(p>0)base=mix(base,mix(dry,light,rnd(x+5,z+4)*.35),p*.77);
+   const tags=surface?.(x,z,world),p=tags?Math.max(tags.path,tags.pad*.63):Math.max(1-clamp((path-1.0)*.58,0,1),1-clamp((ring-5.8)*.6,0,1));
+   if(p>0)base=mix(base,mix(dry,light,rnd(x+5,z+4)*.27),p*.88);
+   if(tags?.water)base=mix(base,hex('84baa0'),tags.water*.65);
    if(ring>bounds+9)base=mix(base,green,clamp((ring-bounds-9)*.055,0,1));
    return base;
  }
@@ -182,15 +194,33 @@ function fragment(){
  const g=geom(),b=[[-.9,.05,-.65],[.42,.02,-.7],[.71,.12,.43],[-.55,.1,.79]],top=[.05,.99,.02];
  for(let i=0;i<4;i++)triangle(g,b[(i+1)%4],b[i],top,hex('f5aa5a'));return g;
 }
-export async function makeRenderer(canvas,world,height){
+function platform(kind){
+ const g=geom(), edge=kind==='pad'?'b0a582':kind==='slot'?'dcba71':'decf9d',top=kind==='pad'?'dbcfaa':kind==='slot'?'e2d4b0':'ede0b5';
+ const x=kind==='plaza'?2.15:1.55,y=kind==='slot'?.028:.10;
+ const a=[-x,y,-x],b=[x,y,-x],c=[-x,y,x],d=[x,y,x],ac=hex(top),bc=hex(edge);
+ triangle(g,a,c,b,ac);triangle(g,b,c,d,ac);
+ triangle(g,b,d,[x,-.12,x],bc);triangle(g,[x,-.12,x],[x,-.12,-x],b,bc);
+ triangle(g,c,a,[-x,-.12,-x],bc);triangle(g,[-x,-.12,-x],[-x,-.12,x],c,bc);
+ triangle(g,a,b,[x,-.12,-x],bc);triangle(g,[x,-.12,-x],[-x,-.12,-x],a,bc);
+ triangle(g,d,c,[-x,-.12,x],bc);triangle(g,[-x,-.12,x],[x,-.12,x],d,bc);
+ if(kind==='slot'){
+   const cc=hex('f5b858');
+   const stripe=(u,v,w,h)=>{const a=[u,y+.006,v],b=[u+w,y+.006,v],c=[u,y+.006,v+h],d=[u+w,y+.006,v+h];triangle(g,a,c,b,cc);triangle(g,b,c,d,cc)};
+   for(let j=0;j<4;j++){const a=-1.38+j*.81;stripe(a,-1.37,.36,.065);stripe(a,1.30,.36,.065);stripe(-1.37,a,.065,.36);stripe(1.30,a,.065,.36)}
+ }
+ return g;
+}
+export async function makeRenderer(canvas,world,height,surface){
  const gl=canvas.getContext('webgl',{alpha:false, antialias:false,powerPreference:'high-performance',depth:true});
  if(!gl)throw Error('WebGL no está disponible en este navegador');
  const ext=gl.getExtension('ANGLE_instanced_arrays');
- const cpu=await fetch('./assets/valley-models.json').then(r=>{if(!r.ok)throw Error('No se pudieron cargar los modelos');return r.json()});
- cpu.ground=plane(world,height);cpu.ridge=ridge(world);cpu.pond=pond(world,height);cpu.shadow=shadow();cpu.fragment=fragment();
+ const files=await Promise.all(['valley-models','camp-models'].map(f=>fetch('./assets/'+f+'.json').then(r=>{if(!r.ok)throw Error('No se pudieron cargar los modelos');return r.json()})));
+ const cpu=Object.assign({},...files);
+ cpu.pad=platform('pad');cpu.slot=platform('slot');cpu.plaza=platform('plaza');
+ cpu.ground=plane(world,height,surface);cpu.ridge=ridge(world);cpu.pond=pond(world,height);cpu.shadow=shadow();cpu.fragment=fragment();
  const scene=program(gl,sceneV,sceneF),sky=program(gl,skyV,skyF);
  const A=Object.fromEntries(['p','n','c','inst','spin'].map(n=>[n,gl.getAttribLocation(scene,n)]));
- const U=Object.fromEntries(['view','camera','haze','style','clock'].map(n=>[n,gl.getUniformLocation(scene,n)]));
+ const U=Object.fromEntries(['view','camera','haze','style','clock','twist'].map(n=>[n,gl.getUniformLocation(scene,n)]));
  const S=Object.fromEntries(['f','r','u','lens','time'].map(n=>[n,gl.getUniformLocation(sky,n)]));
  const BP=gl.getAttribLocation(sky,'p'),quad=gl.createBuffer(),stream=gl.createBuffer(),meshes={};
  gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -243,16 +273,27 @@ export async function makeRenderer(canvas,world,height){
    for(const name of ['f','r','u'])gl.uniform3fv(S[name],b[name]);gl.uniform2f(S.lens,lx,ly);gl.uniform1f(S.time,t);gl.drawArrays(gl.TRIANGLES,0,3);
    gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(scene);
    gl.uniformMatrix4fv(U.view,false,matt(eye,b,lx,ly));gl.uniform3fv(U.camera,eye);
-   gl.uniform3fv(U.haze,SKY);gl.uniform1f(U.clock,t);draw('ridge',identity);draw('ground',identity,1);draw('pond',identity,4);
+   gl.uniform2f(U.twist,0,0);gl.uniform3fv(U.haze,SKY);gl.uniform1f(U.clock,t);draw('ridge',identity);draw('ground',identity,1);draw('pond',identity,4);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw('shadow',o.shades,2);gl.depthMask(true);gl.disable(gl.BLEND);
    for(const [key,list] of Object.entries(plants))draw(key,list);
-   draw('headquarters',[[0,height(0,0,world.seed),0,1,Math.PI]]);
+   for(const [key,list] of Object.entries(o.props||{}))draw(key,list);
+   draw(meshes.cabin?'cabin':'headquarters',[[0,height(0,0,world.seed),0,1,Math.PI]]);
    for(const [key,list] of Object.entries(rocks))draw(key,list);
-   draw('robot',robots);draw('fragment',dust);
+   draw('robot',robots);draw('fragment',dust);draw('fragment',o.beam||[],3);
    gl.clear(gl.DEPTH_BUFFER_BIT);
-   const hand=Math.sin(o.swing*Math.PI),phase=o.step,screenX=lx*(.72-.65*hand)+Math.sin(phase)*o.gait*.017,screenY=-ly*(.96+.34*hand)+Math.cos(phase*2)*o.gait*.013;
-   gl.uniformMatrix4fv(U.view,false,matt([0,0,0],basis(0,0),lx,ly,.037));gl.uniform3f(U.camera,0,0,0);
-   draw(held,[[screenX,screenY,-.92+.26*hand,held==='excavator'?.31:held==='laser'?.44:.51,held==='drill'?-.68:-.72+1.25*hand,hand*.12,1]],3);
+   const progress=o.swing,hand=Math.sin(progress*Math.PI),phase=o.step;
+   const anim={
+     hammer:[.62*hand,-.36*hand,.22*hand,-1.16*hand,.14*hand,-.44*hand],
+     pickaxe:[.95*hand,-.10*hand,.16*hand,-.78*hand,.72*hand,-.85*hand],
+     drill:[.25*hand,Math.sin(t*56)*.036*hand,-.31*hand,Math.sin(t*58)*.07*hand,.23*hand,.2*hand],
+     excavator:[.13*hand,.25*hand,-.13*hand,-.37*hand,-.04*hand,.04*hand],
+     laser:[.13*hand,.06*hand,-.11*hand,-.08*hand,0,.03*hand],
+   }[held]||[0,0,0,0,0,0];
+   const sx=lx*(.71-anim[0])+Math.sin(phase)*o.gait*.018;
+   const sy=-ly*(.96+anim[1])+Math.cos(phase*2)*o.gait*.013;
+   gl.uniformMatrix4fv(U.view,false,matt([0,0,0],basis(0,0),lx,ly,.037));gl.uniform3f(U.camera,0,0,0);gl.uniform2f(U.twist,anim[3],anim[4]);
+   draw(held,[[sx,sy,-.92+anim[2],held==='excavator'?.31:held==='laser'?.44:.51,-.72+anim[5],held==='laser'?hand*.6:hand*.08,1]],3);
+   gl.uniform2f(U.twist,0,0);
  }
  return {render};
 }

@@ -1,5 +1,5 @@
-const CACHE = 'veta-profunda-valle-1';
-const ESSENTIAL = ['./index.html','./valley.css','./valley.mjs','./valley-render.mjs','./world.mjs','./assets/valley-models.json','./pwa.js','./manifest.webmanifest','./assets/app-192.png'];
+const CACHE = 'veta-profunda-campamento-1';
+const ESSENTIAL = ['./index.html','./valley.css','./valley.mjs','./valley-render.mjs','./world.mjs','./camp.mjs','./landscape.mjs','./campsite-view.mjs','./assets/valley-models.json','./assets/camp-models.json','./pwa.js','./manifest.webmanifest','./assets/app-192.png'];
 const CLASSIC = ['./classic.html','./style.css','./game.js','./engine.mjs',...['mine.webp','mine-copper.webp','mine-silver.webp','mine-crystal.webp','mine-geode.webp','ore-copper.webp','ore-silver.webp','ore-crystal.webp','ore-geode.webp','cart.webp','drill.webp','elevator.webp','app-180.png','app-512.png','app-maskable.png'].map(x=>'./assets/'+x)];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
