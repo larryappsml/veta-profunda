@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1114"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Veta Profunda">
+<meta name="theme-color" content="#d9f3ff"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Veta Profunda">
 <meta name="description" content="Veta Profunda: abre galerías, automatiza la extracción y levanta tu imperio minero.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./assets/app-180.png"><link rel="icon" href="./assets/app-180.png">
 <link href="./style.css" rel="stylesheet"><script src="./pwa.js" defer></script><script type="module" src="./game.js"></script>
@@ -12,16 +12,16 @@
 <body>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="./" aria-label="Veta Profunda, inicio"><span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5 9 4l9 1 2 6-7 9-6-2-3-9.5Z M4 8.5l8 3.5 6-7m-6 7 1 8m-1-8 8-1" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg></span><span>VETA<strong>PROFUNDA</strong><small>SIMULADOR MINERO</small></span></a>
+    <a class="brand" href="./" aria-label="Veta Profunda, inicio"><span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5 9 4l9 1 2 6-7 9-6-2-3-9.5Z M4 8.5l8 3.5 6-7m-6 7 1 8m-1-8 8-1" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg></span><span>VETA<strong>PROFUNDA</strong><small>TU AVENTURA MINERA</small></span></a>
     <div class="top-right"><div class="money"><span>CRÉDITOS</span><strong id="money">0</strong><b aria-hidden="true">◈</b></div><button id="options" class="icon-button" aria-label="Ajustes y ayuda" title="Ajustes y ayuda">⚙</button></div>
   </div>
 </header>
 <main class="layout">
   <section class="primary" aria-label="Vista y acciones de la mina">
-    <div class="section-top"><div><div class="kicker"><i></i> OPERACIÓN 01 / VALLE DE COBRE</div><h1>La mina</h1></div><div class="live"><i></i><span id="op-status">Turno manual</span></div></div>
+    <div class="section-top"><div><div class="kicker"><i></i> MINA 01 · TU GRAN AVENTURA</div><h1>Valle Dorado</h1></div><div class="live"><i></i><span id="op-status">Pico en mano</span></div></div>
     <div class="stage" id="stage">
       <img src="./assets/mine.webp" class="scene" alt="Diorama isométrico de una mina con vagonetas y galerías iluminadas" fetchpriority="high">
-      <span class="stage-depth" id="depth-display">−026 m</span><span class="stage-index">CORTE / A–01</span><div class="dust" aria-hidden="true"></div>
+      <span class="stage-depth" id="depth-display">−026 m</span><span class="stage-index">MAPA DE LA MINA</span><div class="dust" aria-hidden="true"></div>
       <button class="hotspot hot0" data-hot="0" aria-label="Seleccionar cobre"><i></i><span>01</span></button>
       <button class="hotspot hot1" data-hot="1" aria-label="Seleccionar plata"><i></i><span>02</span></button>
       <button class="hotspot hot2" data-hot="2" aria-label="Seleccionar cristal"><i></i><span>03</span></button>
@@ -30,7 +30,7 @@
     <div class="active-vein"><div class="ore-icon"><img id="active-image" src="./assets/ore-copper.webp" alt=""></div><div><span class="label">FRENTE ACTIVO</span><h2 id="active-title">Galería del Cobre</h2></div><div class="vein-value" id="active-value">2 ◈ / ud.</div></div>
     <div class="actions">
       <button class="main-button" id="mine"><span class="button-icon" aria-hidden="true">⛏</span><span><b>Picar mineral</b><small id="hit-count">+2 por golpe</small></span></button>
-      <button class="main-button sell" id="sell"><span class="button-icon" aria-hidden="true">↗</span><span><b>Vender mineral</b><small id="sell-value">0 ◈ en almacén</small></span></button>
+      <button class="main-button sell" id="sell"><span class="button-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false"><circle cx="12" cy="12" r="8.5" fill="#ffdb6b" stroke="currentColor" stroke-width="1.8"/><path d="m12 7.7 3.4 4.3-3.4 4.3L8.6 12 12 7.7Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg></span><span><b>Vender mineral</b><small id="sell-value">0 ◈ en almacén</small></span></button>
     </div>
     <div class="meters">
       <div class="meter"><div><span>Almacén</span><strong id="stock">0 / 45</strong></div><div class="track" role="progressbar" aria-label="Ocupación del almacén" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="stock-track"><i></i></div></div>
@@ -39,7 +39,7 @@
     <div class="stats" aria-label="Producción"><div><span>EXTRACCIÓN</span><b id="rate">0</b><small> ud./s</small></div><div><span>TRANSPORTE</span><b id="haulrate">1,8</b><small> ud./s</small></div><div><span>VENDIDO</span><b id="lifetime">0</b><small> ◈</small></div></div>
   </section>
   <section class="management" aria-label="Gestión">
-    <div class="mg-head"><div class="kicker"><i></i> CONTROL DE OPERACIONES</div><h2 id="panel-title">Equipamiento</h2><p id="panel-desc">Mejora la producción y monta una mina que trabaje sola.</p></div>
+    <div class="mg-head"><div class="kicker"><i></i> RINCÓN MINERO</div><h2 id="panel-title">Equipamiento</h2><p id="panel-desc">Un buen pico es solo el principio.</p></div>
     <nav class="tabs" aria-label="Secciones de gestión">
       <button data-tab="shop" class="on"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 8 8-4 8 4v8l-8 4-8-4V8Zm0 0 8 4 8-4m-8 4v8"/></svg><span>Mejoras</span></button>
       <button data-tab="veins"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 8 9-4 9 4-9 4-9-4Zm0 4 9 4 9-4M3 16l9 4 9-4"/></svg><span>Galerías</span></button>

@@ -1,4 +1,4 @@
-const CACHE = 'veta-profunda-v1';
+const CACHE = 'veta-profunda-v2';
 const ESSENTIAL = ['./index.html', './style.css', './game.js', './engine.mjs', './pwa.js', './manifest.webmanifest'];
 const ART = ['mine.webp', 'ore-copper.webp','ore-silver.webp','ore-crystal.webp','ore-geode.webp',
   'cart.webp','drill.webp','elevator.webp','app-180.png','app-192.png','app-512.png','app-maskable.png'];

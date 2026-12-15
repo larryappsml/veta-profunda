@@ -69,32 +69,43 @@ def render_setup(pos,target,scale,w,h,alpha=False):
     sc.render.image_settings.file_format='WEBP';sc.render.image_settings.color_mode='RGBA' if alpha else 'RGB'
     sc.render.image_settings.quality=86;sc.render.film_transparent=alpha
     sc.world.use_nodes=True; bg=sc.world.node_tree.nodes.get('Background')
-    bg.inputs[0].default_value=(*hexcol('#8b9bb1'),1);bg.inputs[1].default_value=.31
-    sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
+    bg.inputs[0].default_value=(*hexcol('#d7ecff'),1);bg.inputs[1].default_value=.59
+    sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=-.25
+    sc.use_nodes=True
+    nd=sc.node_tree.nodes; nd.clear()
+    r=nd.new('CompositorNodeRLayers')
+    hue=nd.new('CompositorNodeHueSat');hue.inputs['Saturation'].default_value=1.19
+    final=nd.new('CompositorNodeComposite')
+    sc.node_tree.links.new(r.outputs['Image'],hue.inputs['Image'])
+    sc.node_tree.links.new(hue.outputs['Image'],final.inputs['Image'])
     return sc,c
 def finish(sc,fn):
     sc.render.filepath=str(OUT/fn);bpy.ops.render.render(write_still=True)
 reset()
-rock=[mat('Andesite '+str(i),c) for i,c in enumerate(['4a4b55','454951','373a44','42424c','313d46','303440','262d38','2b3c44','3d404a'])]
-top=mat('Weathered dark gravel','52535a')
-floor=mat('Concrete floor','4c5459')
-steel=mat('Brushed dark steel','435a68',.62,.37)
-steel2=mat('Industrial pale steel','91a3aa',.58,.33)
-dark=mat('Iron charcoal','20252e',.52,.48)
-yellow=mat('Machinery enamel','e39b34',.34,.32)
-brass=mat('Copper railing','ab6940',.7,.32)
-wood=mat('Dark treated timber','56423b')
-ivory=mat('Ceramic enamel','d3c8b7',.3,.46)
-teal=mat('Painted mineral teal','28636e',.46,.34)
-glass=mat('Blue cabin glass','234560',.65,.18)
-lamp=mat('Warm lamp','ffd078',.05,.27,4.)
-blueLamp=mat('Cold lamp','73e9ef',.1,.2,3.)
+rock=[mat('Baked clay '+str(i),c) for i,c in enumerate(['cd8964','c6805c','df9a68','b77b64','d49873','d08767','bd886c','b77971','deaa83'])]
+top=mat('Meadow green turf','7eb74c',.0,.76)
+soil=mat('Meadow warm dirt','d3a66d',.0,.84)
+floor=mat('Ochre sandstone floor','e1b081')
+steel=mat('Soft blue grey enamel','7c98a9',.18,.54)
+steel2=mat('Pastel green steel','bdd5cb',.26,.39)
+dark=mat('Soft aubergine iron','525060',.12,.52)
+yellow=mat('Taxi yellow machinery','ffd760',.12,.38)
+brass=mat('Coral enamel','f07f62',.13,.45)
+wood=mat('Honey coloured timber','b68053')
+ivory=mat('Vanilla ceramic enamel','fff1c8',.07,.52)
+teal=mat('Turquoise painted enamel','5fbcab',.10,.44)
+glass=mat('Sky blue cabin glass','77cbdc',.20,.31)
+lamp=mat('Peach lamp','ffc770',.03,.37,1.4)
+blueLamp=mat('Mint lamp','98f4e3',.05,.37,1.2)
+foliage=[mat('Sapling canopy '+str(i),c,0,.68) for i,c in enumerate(['79ac49','a3ca5c','bbd96f','5ea562','65b58d'])]
+petals=[mat('Wildflower '+str(i),c,0,.61) for i,c in enumerate(['fff8db','fbaf89','ff8ba5','e5a5f2','ffe267'])]
+cloud=mat('Warm white cloud','eaf8ff',0,.88,.13)
 ore_cols=[
- ('copper',['d97941','b45430','f6b669','653f38']),
- ('silver',['acc4d1','798da2','e9fcff','424e61']),
- ('crystal',['35bca5','317c84','adfdec','1a5158']),
- ('geode',['9868e7','6742ab','ebadff','44325b'])]
-ores=[[mat(f'{n}-{i}',c,.52 if i<2 else .25,.23 if i<3 else .69,.22 if n in ('crystal','geode') and i<3 else 0) for i,c in enumerate(cs)] for n,cs in ore_cols]
+ ('copper',['f98d50','df693e','ffc77d','ad7153']),
+ ('silver',['a5d6e0','82adc9','ecfdff','80989e']),
+ ('crystal',['47dab2','26bba5','c3fbe8','79ae98']),
+ ('geode',['b68cf6','976adc','f3cbff','9a82a9'])]
+ores=[[mat(f'{n}-{i}',c,.23 if i<2 else .14,.23 if i<3 else .69,.22 if n in ('crystal','geode') and i<3 else 0) for i,c in enumerate(cs)] for n,cs in ore_cols]
 
 def crystal(n,p,w,h,m):
     vv=[]
@@ -132,10 +143,15 @@ def cart(x,y,z,s=1,i=0):
             cyl('Cart wheel brass hub',(x+xx*s,y+yy*s+(.052 if yy>0 else -.052)*s,z+.16*s),.084*s,.03*s,steel2,10,(0,1,0))
     cube('Cart frame',(x,y,z+.29*s),(1.15*s,.63*s,.12*s),steel,.025*s)
     for yy in (-.36,.36):
-        obj=cube('Tall tipping bucket wall',(x,y+yy*s,z+.49*s),(1.19*s,.07*s,.39*s),yellow,.028*s);obj.rotation_euler[0]=-.22 if yy>.0 else .22
+        obj=cube('Tall tipping bucket wall',(x,y+yy*s,z+.49*s),(1.19*s,.07*s,.39*s),(brass if i==0 else yellow),.028*s);obj.rotation_euler[0]=-.22 if yy>.0 else .22
         cube('Bucket top rolled lip',(x,y+yy*1.11*s,z+.69*s),(1.25*s,.07*s,.078*s),steel,.025*s)
     for xx in (-.55,.55):
         obj=cube('Tipping bucket cap',(x+xx*s,y,z+.50*s),(.07*s,.68*s,.40*s),brass,.028*s);obj.rotation_euler[1]=.19 if xx>0 else -.19
+    cube('Toy cart cream name plate',(x,y-.403*s,z+.49*s),(.48*s,.04*s,.20*s),ivory,.055*s)
+    for dx in (-.12,.12):
+        cyl('Friendly cart eyes',(x+dx*s,y-.432*s,z+.51*s),.026*s,.026*s,dark,12,(0,1,0))
+    beam('Friendly cart smile left',(x-.054*s,y-.434*s,z+.47*s),(x,y-.434*s,z+.448*s),.013*s,dark)
+    beam('Friendly cart smile right',(x,y-.434*s,z+.448*s),(x+.054*s,y-.434*s,z+.47*s),.013*s,dark)
     for v in range(5):
         ico('Load',(x+(.17*(v-2))*s,y+.09*s*math.sin(v),z+.61*s),(.22*s,.25*s,.18*s),ores[i][v%3],1)
 
@@ -172,7 +188,12 @@ def drill(x,y,z,s=1):
     cube('Work floodlight',(x+.24*s,y-.37*s,z+.50*s),(.24*s,.05*s,.13*s),blueLamp,.02*s)
 def hut(x,y,z):
     cube('Corrugated engine house',(x,y,z+.42),(1.95,1.42,.84),teal,.07)
-    a=cube('One-piece sheet roof',(x,y,z+.91),(2.14,1.60,.14),ivory,.034);a.rotation_euler[0]=.11
+    for sy in (-1,1):
+        a=cube('Peach cottage roof',(x,y+.412*sy,z+1.02),(2.19,.96,.15),brass,.045)
+        a.rotation_euler[0]=-.38*sy
+        for k in range(8):
+            b=cube('Raised roof tile seam',(x-.91+k*.26,y+.416*sy,z+1.103),(.041,.90,.039),ivory,.012);b.rotation_euler[0]=-.38*sy
+    cube('Cream ridge cap',(x,y,z+1.2),(2.26,.14,.12),ivory,.04)
     for yy in (-.63,.65):
         for i in range(7):
             cube('Sheetmetal channels',(x-.77+.255*i,y+yy,z+.46),(.055,.105,.76),steel,.012)
@@ -206,12 +227,46 @@ def flood(x,y,z):
     cube('Floodlight housing',(x,y-.30,z+1.26),(.27,.14,.15),steel,.04)
     cube('Floodlight filament',(x,y-.38,z+1.24),(.22,.035,.086),lamp,.014)
 # Terrain is modeled as layered benches, with genuine recessed front cross-sections.
-earth=mat('Stage earth','121b22',.0,.90)
-cube('Dark studio floor',(0,0,-6.15),(200,200,.20),earth,.02)
-cube('Basalt plinth',(0,0,-5.80),(10.7,6.75,.58),dark,.18)
+def sapling(x,y,z,s):
+    beam('Sapling trunk',(x,y,z),(x+.045*s,y,z+.98*s),.17*s,wood)
+    beam('Sapling branch',(x,y,z+.58*s),(x+.45*s,y,z+1.14*s),.09*s,wood)
+    at=[(0,0,1.15,.59,0),(.37,0,1.38,.47,1),(-.32,.08,1.43,.49,0),(.02,.18,1.67,.54,1),(.03,-.21,1.46,.51,2)]
+    for dx,dy,dz,r,i in at:
+        ico('Rounded sapling crown',(x+dx*s,y+dy*s,z+dz*s),(r*s,r*.83*s,r*1.04*s),foliage[i],2)
+    for dx,dy,dz in ((-.37,-.24,1.48),(.35,-.32,1.39),(.03,-.43,1.69)):
+        ico('Tiny apricot',(x+dx*s,y+dy*s,z+dz*s),(.083*s,.084*s,.084*s),petals[1],2)
+def grass(x,y,z,s):
+    for i in range(3):
+        q=random.uniform(.07,.17)*s
+        spread=(i-1)*.063*s
+        l=random.choice(foliage)
+        o=ico('Meadow grass blade',(x+spread,y,z+q*.5),(.035*s,.039*s,q),l,1);o.rotation_euler[1]=(i-1)*.32
+def flower(x,y,z,s,i):
+    h=.20*s
+    beam('Flower stem',(x,y,z),(x,y,z+h),.02*s,foliage[0])
+    ico('Green flower leaf',(x+.036*s,y,z+h*.47),(.063*s,.025*s,.020*s),foliage[1],1)
+    for j in range(5):
+        a=j*math.tau/5
+        ico('Wildflower petal',(x+math.cos(a)*.06*s,y+math.sin(a)*.06*s,z+h),(.052*s,.052*s,.032*s),petals[i],1)
+    ico('Golden pollen',(x,y,z+h+.023*s),(.042*s,.042*s,.026*s),petals[4],1)
+def puff(x,y,z,s):
+    for dx,dy,dz,r in ((-.65,0,0,.43),(-.33,.12,.13,.56),(.16,.06,.22,.62),(.63,.12,.06,.47),(.98,.06,0,.32)):
+        ico('Background cloud puff',(x+dx*s,y+dy*s,z+dz*s),(r*s,r*.53*s,r*.66*s),cloud,2)
+earth=mat('Powder-blue backdrop','acdcef',0,.85,.16)
+cube('Powder-blue studio floor',(0,0,-6.15),(200,200,.20),earth,.02)
+cube('Toy plinth',(0,0,-5.80),(10.7,6.75,.58),rock[7],.18)
 cube('Plinth brass seam',(0,0,-5.56),(10.55,6.60,.07),brass,.05)
 cube('Topsoil cap',(0,0,.03),(10,6,.45),top,.23)
 cube('Underlying header',(0,0,-.28),(10.1,6.03,.34),rock[4],.10)
+for k in range(33):
+    x=-4.80+k*.30
+    ico('Irregular green turf edge',(x,-2.975,.066+math.sin(k*1.8)*.026),(.212,.073,.105+.032*math.cos(k*2.7)),top,2)
+for k in range(18):
+    y=-2.7+k*.302
+    ico('Irregular right grass ledge',(4.967,y,.066+math.sin(k*1.6)*.023),(.078,.22,.114),top,2)
+cube('Golden station rail path',(0,-1.80,.253),(9.05,.98,.035),soil,.011)
+cube('Golden garden path',(-2.39,.06,.254),(.41,1.35,.043),soil,.017)
+
 for j,(bottom,center,ww,i) in enumerate([(-2.01,-.53,7.18,0),(-3.74,.01,6.53,1),(-5.47,.60,5.55,2)]):
     z=bottom; left=center-ww/2;right=center+ww/2
     cube('Stratum back mass',(0,1.12,z+.78),(10,3.8,1.58),rock[(j*2+4)%9],.10)
@@ -239,7 +294,7 @@ for j,(bottom,center,ww,i) in enumerate([(-2.01,-.53,7.18,0),(-3.74,.01,6.53,1),
     for xx in (left+1.18,right-.65):
         cube('Recessed lamp housing',(xx,-1.94,z+1.39),(.65,.23,.10),dark,.035)
         cube('Recessed mine LED',(xx,-2.04,z+1.34),(.51,.095,.075),lamp if i==0 else blueLamp,.022)
-        light('Tunnel localized spill',(xx,-2.40,z+1.12),68 if i==0 else 52,('ffc36f' if i==0 else '87e4ff'),size=.47)
+        light('Tunnel localized spill',(xx,-2.40,z+1.12),80 if i==0 else 64,('ffdd9e' if i==0 else 'b2f3ff'),size=.47)
     for k in range(3):
         cluster(left+.66+k*.15,-1.02,z+.17,.48 if k else .71,i)
     cluster(right-.75,-.98,z+.19,.68,i)
@@ -279,10 +334,26 @@ for x,y in [(3.88,1.26),(4.34,1.16),(4.31,1.71)]:
     cyl('Fuel drum',(x,y,.49),.17,.44,yellow,12)
     for z in (.34,.61):cyl('Drum steel hoop',(x,y,z),.183,.041,steel,12)
 for i in range(3):cluster(3.77+(i-1)*.52,.49+i*.20,.28,.40,i)
-light('Key sun softbox',(-4.5,-8.5,12),2350,'ffd9a8',(0,0,-2),9)
-light('Cyan rim',(6,4.2,5.6),2120,'85dcf5',(0,0,-2),7)
-light('Overhead fill',(-5,5,7),1100,'b3bce9',(0,0,-1),8)
-light('Front readable rock',(0,-9,2),700,'d3e2ff',(0,0,-3.5),9)
+sapling(-4.18,1.92,.26,.95)
+sapling(3.62,2.24,.26,.86)
+sapling(4.41,2.00,.24,.63)
+for i,(x,y) in enumerate([(-4.45,-2.42),(-4.13,-2.50),(-3.64,-2.42),(-2.92,-2.54),(-1.36,-2.53),(-.6,-2.47),(.47,-2.55),(1.49,-2.54),(2.10,-2.46),(2.74,-2.52),(4.46,-2.4),(-4.51,.88),(-3.87,.74),(-1.50,.24),(.89,2.19),(2.03,1.78),(3.36,.98),(4.48,-.77),(4.44,.45)]):
+    flower(x,y,.27,random.uniform(.75,1.20),i%4)
+    grass(x+.08,y+.12,.26,.88)
+    grass(x-.17,y-.04,.26,1.00)
+for k in range(46):
+    x=random.uniform(-4.75,4.75);y=random.uniform(-2.7,2.7)
+    if -2.29<y<-1.30:continue
+    grass(x,y,.255,random.uniform(.74,1.1))
+for x,y,s in ((-4.25,-.28,.6),(4.05,-.36,.49),(2.28,1.43,.46)):
+    for dx,dy in ((-.12,0),(.14,.11)):
+        cyl('Little mushroom stem',(x+dx,y+dy,.32),.036*s,.13,ivory,10)
+        ico('Peach mushroom cap',(x+dx,y+dy,.40),(.15*s,.14*s,.085*s),brass,2)
+puff(-5.8,5.7,.16,.85);puff(2.5,6.4,1.23,.99);puff(6.6,2.62,.35,.66)
+light('Warm midmorning sun',(-4.5,-8.5,12),3100,'fff1d2',(0,0,-2),8)
+light('Clear morning rim',(6,4.2,5.6),1550,'d7f4ff',(0,0,-2),7)
+light('Overhead fill',(-5,5,7),1300,'e7f2ff',(0,0,-1),8)
+light('Front sun bounce',(0,-9,2),1020,'fff4e5',(0,0,-3.5),9)
 scene,camera=render_setup((10.4,-20,12),(0,0,-1.83),15.0,1100,910)
 bpy.context.view_layer.update()
 for v in [(-.30,-3.08,-1.60),(.52,-3.08,-3.23),(.92,-3.08,-4.95),(2.80,-2.05,-4.97)]:

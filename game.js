@@ -18,7 +18,7 @@ function render(){
  $('#money').textContent=f(s.coins);$('#stock').textContent=f(total(s.stock))+' / '+f(capacity(s));$('#queue').textContent=f(total(s.queue))+' / '+f(queueCap(s));
  $('#lifetime').textContent=f(s.earned);$('#rate').textContent=fr(extraction(s));$('#haulrate').textContent=fr(hauling(s));
  $('#hit-count').textContent=total(s.stock)>=capacity(s)-1e-8?'Almacén lleno':'+'+f(strike(s))+' por golpe';$('#sell').disabled=value(s)<=0;
- $('#sell-value').textContent=f(value(s))+' ◈ en almacén';$('#op-status').textContent=s.crew?(s.auto?'Automatizada':'Extracción activa'):'Turno manual';
+ $('#sell-value').textContent=f(value(s))+' ◈ en almacén';$('#op-status').textContent=s.crew?(s.auto?'La mina va sola':'Cuadrilla en marcha'):'Pico en mano';
  meter('#stock-track',total(s.stock),capacity(s));meter('#queue-track',total(s.queue),queueCap(s));
  $('#goal-badge').hidden=!MILESTONES.some((_,i)=>{const a=mission(s,i);return a.done&&!a.claimed});
  $$('[data-buy]').forEach(e=>{const it=ITEMS.find(i=>i.id===e.dataset.buy);if(it)e.disabled=s[it.id]>=40||s.coins+1e-8<price(s,it);});
@@ -35,7 +35,7 @@ function vein(){
 const art=(asset,icon)=>'<div class="card-art">'+(asset?'<img src="./assets/'+asset+'.webp" alt="" loading="lazy">':'<span aria-hidden="true">'+icon+'</span>')+'</div>';
 const card=(asset,icon,title,desc,meta,control,tag='')=>'<article class="card '+tag+'">'+art(asset,icon)+'<div><h3>'+title+'</h3><p>'+desc+'</p><span class="meta">'+meta+'</span></div>'+control+'</article>';
 function panel(){
- const titles={shop:['Equipamiento','Mejora la producción y monta una mina que trabaje sola.'],veins:['Galerías','Cuanto más profundo, más vale el mineral.'],goals:['Objetivos del turno','Reclama créditos extra al cumplir cada objetivo.']};
+ const titles={shop:['Equipamiento','Un buen pico es solo el principio.'],veins:['Galerías','¡Baja un poco más y descubre qué brilla ahí!'],goals:['Objetivos del turno','Pequeños retos con grandes botines.']};
  $('#panel-title').textContent=titles[tab][0];$('#panel-desc').textContent=titles[tab][1];
  $$('[data-tab]').forEach(e=>{e.classList.toggle('on',e.dataset.tab===tab);if(e.dataset.tab===tab)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current');});
  if(tab==='shop'){
@@ -44,7 +44,7 @@ function panel(){
  }else if(tab==='veins'){
   $('#panel').innerHTML=VEINS.map((v,j)=>card(v.asset,'',v.name,v.depth+' m de profundidad',v.value+' ◈ POR UNIDAD',j<=s.depth?'<button class="buy" data-select="'+j+'" '+(j===s.selected?'disabled':'')+' aria-label="Activar '+v.name+'">'+(j===s.selected?'Activa':'Activar')+'</button>':j===s.depth+1?'<button class="buy" data-depth="'+j+'" aria-label="Abrir '+v.name+'">'+f(v.req)+' ◈<small>Abrir</small></button>':'<button class="buy" disabled>Bloqueada</button>',j===s.selected?'chosen':'')).join('');
  }else{
-  $('#panel').innerHTML=MILESTONES.map((m,j)=>card(null,j<3?'◇':'◆',m.title,m.desc,f(mission(s,j).value)+' / '+f(m.goal),'<button class="buy" data-goal="'+j+'" aria-label="Recompensa: '+m.title+'">'+(mission(s,j).claimed?'Cobrado':f(m.reward)+' ◈<small>Créditos</small>')+'</button>')).join('');
+  $('#panel').innerHTML=MILESTONES.map((m,j)=>card(null,['✦','★','◈','✧','◆','✿','✹','♛'][j],m.title,m.desc,f(mission(s,j).value)+' / '+f(m.goal),'<button class="buy" data-goal="'+j+'" aria-label="Recompensa: '+m.title+'">'+(mission(s,j).claimed?'Cobrado':f(m.reward)+' ◈<small>Créditos</small>')+'</button>')).join('');
  }
  render();
 }
@@ -54,6 +54,7 @@ function choose(j){
 }
 function effect(amount){
  const box=$('#stage');box.classList.remove('hit');requestAnimationFrame(()=>box.classList.add('hit'));
+ const point=$('.hotspot.current');if(point){box.style.setProperty('--gain-x',point.offsetLeft+'px');box.style.setProperty('--gain-y',(point.offsetTop-12)+'px');}
  const particle=document.createElement('span');particle.className='float-gain';particle.setAttribute('aria-hidden','true');particle.textContent='+'+f(amount);box.append(particle);setTimeout(()=>particle.remove(),800);
 }
 $('#mine').addEventListener('click',()=>{const n=mine(s);if(n>0){ping(210);effect(n);render();save();}else toast('Almacén lleno. Vende mineral o amplía la capacidad.');});
@@ -72,7 +73,7 @@ $('#panel').addEventListener('click',ev=>{
 });
 const dialog=$('#dialog');
 function dialogContent(title,html){$('#dialog-title').textContent=title;$('#dialog-body').innerHTML=html;if(!dialog.open)dialog.showModal();}
-$('#options').addEventListener('click',()=>dialogContent('Cuaderno de campo','<p>Pica mineral, véndelo y reinvierte. La cuadrilla trabaja bajo tierra; las vagonetas llevan lo extraído a tu almacén. Si el transporte se atasca, sube el nivel de vagonetas.</p><p>El frente activo decide qué mineral se extrae. Con la venta automática puedes acumular hasta 4 horas de trabajo al volver. El progreso se guarda en este dispositivo.</p><p><label><input id="sound" type="checkbox" '+(sound?'checked':'')+'> Sonidos de juego</label></p><button class="danger" id="reset" type="button">Reiniciar partida</button>'));
+$('#options').addEventListener('click',()=>dialogContent('Cuaderno de campo','<p>Pica mineral, véndelo y reinvierte. La cuadrilla trabaja bajo tierra; las vagonetas llevan lo extraído a tu almacén. Si el transporte se atasca, sube el nivel de vagonetas.</p><p>El frente activo decide qué mineral se extrae. Con la venta automática puedes acumular hasta 4 horas de trabajo al volver. El progreso se guarda en este dispositivo.</p><p>En iPhone puedes abrirlo desde tu pantalla de inicio: Safari → Compartir → Añadir a pantalla de inicio.</p><p><label><input id="sound" type="checkbox" '+(sound?'checked':'')+'> Sonidos de juego</label></p><button class="danger" id="reset" type="button">Reiniciar partida</button>'));
 $('#dialog-body').addEventListener('change',ev=>{if(ev.target.id==='sound'){sound=ev.target.checked;try{localStorage.setItem(key+'-sound',sound?'on':'off')}catch{};if(sound)ping(320);}});
 $('#dialog-body').addEventListener('click',ev=>{
  if(ev.target.id==='reset')dialogContent('¿Empezar de cero?','<p>Esto borrará los créditos y las mejoras guardadas en este dispositivo.</p><button class="danger" id="confirm-reset" type="button">Sí, borrar partida</button>');

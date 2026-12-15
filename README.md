@@ -6,7 +6,7 @@ amplía la logística y desciende a vetas de más valor.
 ## En el iPhone
 
 Abre el enlace de juego en Safari. Pulsa **Compartir → Añadir a pantalla de inicio**
-y, si aparece, activa **Abrir como app web**. El progreso se guarda localmente;
+y, si aparece, activa **Abrir como app web**. Empieza tu partida desde el icono: Safari puede guardar el progreso por separado. El progreso se guarda localmente;
 no se comparte entre dispositivos. Después de una primera carga completa, los
 archivos del juego se guardan para poder volver a abrirlo sin conexión.
 
